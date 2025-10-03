@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="https://i.ibb.co/LSzwtW8/ww.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEATHER_APP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('https://i.ibb.co/jk8zWXcf/1111.png') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+            body::-webkit-scrollbar {
+                display: none;
+            }
+        .container {
+            max-width: 800px;
+            margin: 80px auto;
+            background-color: #e8f5fee3;
+            padding: 20px;
+            opacity: 0.7;
+            border-radius: 10px;
+            box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+            text-align: center;
+        }
+        /* loader  */
+                    .loading {
+            height: 0;
+            width: 0;
+            padding: 5px;
+            border: 7px solid #bebebe;
+            border-right-color: #888;
+            border-radius: 50%;
+            animation: rotate 1s infinite linear;
+            position: absolute;
+            left: 50%;
+            top: 33%;
+            }
+
+            @keyframes rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+            }
+        /* loader  */
+        h1 {
+            color: #161616;
+        }
+        .search-container {
+            margin-bottom: 20px;
+
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 60%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #ffed4d;
+            color: black;
+            border: 1px solid #405a77;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #4f6984;
+        }
+        #weather-info, #forecast-info, #error-message {
+            text-align: left;
+            margin-top: 10px;
+        }
+        .dark-mode {
+            background-color: #4f6984;
+            color: #f4f4f4;
+        }
+        .dark-mode .container {
+            background-color: #4f6984;
+        }
+        .dark-mode .container .heading {
+            color: white;
+        }
+        .toggle-btn {
+            margin-top: 20px;
+            border-radius: 40px;
+        }
+        @media (max-width: 768px) {
+            .container { margin: 40px 20px; padding: 15px; }
+            input[type="text"] { width: 80%; padding: 8px; }
+            button { padding: 8px 16px; }
+        }
+        @media (max-width: 480px) {
+            h1 { font-size: 1.2em;
+                font-weight: 500; }
+            .container { margin: 20px 10px; padding: 10px; }
+            input[type="text"] { width: 80%; padding: 6px; }
+            button { padding: 6px 12px; }
+            .toggle-btn { margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="heading">Weather Updates</h1>
+        <div class="search-container">
+            <input type="text" id="city-input" placeholder="Enter city">
+            <button id="search-btn">Search</button>
+        </div>
+        <div id="error-message" style="color: #9b9563;"></div>
+        <div id="weather-info"></div>
+        <div id="forecast-info"></div>
+        <img src="https://i.ibb.co/FzbHfSv/light.jpg" alt="light" type="button" class="toggle-btn" id="toggle-mode">
+    </div>
+    <script>
+const apiKey='9c48e0a3ad981f892080be0592fd919a';
+function setLoading(isLoading) {
+    const weatherInfo = document.getElementById('weather-info');
+    const forecastInfo = document.getElementById('forecast-info');
+    const errorMessage = document.getElementById('error-message');
+    if (isLoading) {
+        weatherInfo.innerHTML=`<div class="loading"></div>`;
+        forecastInfo.innerHTML="";
+        errorMessage.innerHTML="";
+    }
+}
+function showError(message) {
+    document.getElementById('error-message').innerText = message;
+    document.getElementById('weather-info').innerHTML ="";
+    document.getElementById('forecast-info').innerHTML ="";
+}
+function show_Weather(data) {
+    const weatherInfo = document.getElementById('weather-info');
+    const date = new Date().toLocaleDateString();
+    const time = new Date().toLocaleTimeString();
+    weatherInfo.innerHTML = `
+        <h2>Current location : ${data.name}, ${data.sys.country}</h2>
+        <hr />
+        <p>Temperature : ${data.main.temp} °C</p>
+        <p>Date and Time : ${date} , ${time}</p>
+        <hr />
+        <p>Description: ${data.weather[0].description}</p>
+        <p>Humidity: ${data.main.humidity}%</p>
+        <p>Wind Speed: ${data.wind.speed} m/s</p>
+    `;
+    document.getElementById('error-message').innerHTML = "";
+}
+function show_Forecast(data) {
+    const forecastInfo =document.getElementById('forecast-info');
+    let forecastHtml =`<h2>Five Days Forecast Updates .....</h2>
+                        <br>
+                        <hr />
+                        <div style="display: flex; flex-wrap: wrap;">`;
+    let forecastDays = {};
+    data.list.forEach(item => {
+        const date = new Date(item.dt_txt);
+        const day = date.toLocaleDateString();
+        if (!forecastDays[day]&&date.getHours() === 12) {
+            forecastDays[day] = item;
+        }
+    });
+    let count = 0;
+    for (let day in forecastDays) {
+        count++;
+        if(count>5){break};
+        let item = forecastDays[day];
+        forecastHtml += `
+            <div style="margin-right:20px; min-width:120px;">
+            <strong>${day}</strong>
+            <br> ${item.weather[0].description}
+            <br> Temp: ${item.main.temp}°C
+            <br> Humidity: ${item.main.humidity}%
+            <br> Wind: ${item.wind.speed}m/s
+            </div>
+        `;
+    }
+    forecastHtml+="</div>";
+    forecastInfo.innerHTML = forecastHtml;
+}
+document.getElementById('search-btn').addEventListener('click',function () {
+    const city = document.getElementById('city-input').value.trim();
+    if (!city) {
+        showError('Enter a city name ...');
+        return;
+    }
+    setLoading(true);
+    localStorage.setItem('lastCity',city);
+    const weatherUrl=`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+    const forecastUrl=`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+    // Fetch current weather
+    fetch(weatherUrl)
+        .then(response => {
+            if(!response.ok)throw new Error('City not found.');
+            return response.json();
+        })
+        .then(data => {
+            setTimeout(()=>{
+                show_Weather(data);
+        
+       fetch(forecastUrl)
+   
+    .then(response => {
+        if (!response.ok) throw new Error('Forecast not found.');
+        return response.json();
+    })
+    .then(forecastData => {
+        show_Forecast(forecastData);
+    })
+    .catch(error => {
+        showError(error.message);
+    });
+            },1300)
+      
+    }).catch(error=>{
+        showError(error.message)
+    })
+});
+window.onload = function() {
+    let lastCity=localStorage.getItem('lastCity');
+    if (lastCity){
+        document.getElementById('city-input').value=lastCity;
+        document.getElementById('search-btn').click();
+    }
+};
+document.getElementById('toggle-mode').addEventListener('click', function () {
+    const lightSrc = "https://i.ibb.co/FzbHfSv/light.jpg";
+    const darkSrc = "https://i.ibb.co/3kGhDxZ/dark.png";
+    if (document.getElementById("toggle-mode").src === lightSrc){
+        document.getElementById("toggle-mode").src = darkSrc;
+    } else {
+        document.getElementById("toggle-mode").src = lightSrc;
+    }
+    document.body.classList.toggle('dark-mode');
+});
+    </script>
+</body>
+</html>
